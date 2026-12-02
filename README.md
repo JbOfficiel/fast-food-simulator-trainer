@@ -17,7 +17,7 @@ Le canal attend une release stable contenant un fichier nommé `FastFoodTrainer.
 
 ## Essais sous Windows
 
-Le script `test-update.py` lance les exécutables réellement compilés dans des dossiers temporaires. Le mode GitHub télécharge la release publique. Le mode local sert les fichiers sur la boucle locale et teste le remplacement, le refus d’une mauvaise empreinte, la restauration après un démarrage invalide et l’absence de téléchargement pour une version identique.
+Le script `test-update.py` lance les exécutables réellement compilés dans des dossiers temporaires Windows. Le mode GitHub télécharge la release publique. Le mode local sert les fichiers sur la boucle locale et teste le remplacement, le refus d’une mauvaise empreinte, la restauration après un démarrage invalide et l’absence de téléchargement pour une version identique.
 
 ```powershell
 dotnet publish -c Release -p:Version=0.1.0 -p:TestReleaseEndpoint=http://127.0.0.1:18379/releases/latest -o ..\build-v1

@@ -5,9 +5,9 @@ import shutil
 import subprocess
 import threading
 import time
-import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from tempfile import mkdtemp
 
 
 ASSET = "FastFoodTrainer.exe"
@@ -34,13 +34,13 @@ def wait_for(log, messages):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--github", action="store_true")
+    parser.add_argument("--test-directory", type=Path)
     args = parser.parse_args()
     first = ROOT / ("github-v1" if args.github else "build-v1") / ASSET
     second = ROOT / ("github-v2" if args.github else "build-v2") / ASSET
     first_hash, second_hash = digest(first), digest(second)
     assert first_hash != second_hash
-    root = ROOT / ("essai-maj-" + uuid.uuid4().hex[:8])
-    root.mkdir()
+    root = Path(mkdtemp(prefix="FastFoodTrainer-UpdateVerification-", dir=args.test_directory))
     counters = {}
     state = {}
 
@@ -81,7 +81,7 @@ def main():
         assert digest(target) == first_hash
         state.update(version=version, hash=published_hash)
         counters.clear()
-        with subprocess.Popen([str(target), "--test-run"], creationflags=subprocess.CREATE_NO_WINDOW) as parent:
+        with subprocess.Popen([str(target), "--test-run"], cwd=destination) as parent:
             assert parent.wait(timeout=55) == 0
         trace = wait_for(destination / "launcher.log", messages)
         assert target.is_file() and digest(target) == final_hash
